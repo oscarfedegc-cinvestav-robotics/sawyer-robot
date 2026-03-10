@@ -25,4 +25,4 @@ fi
 echo ""
 echo "Building sawyer-robot Docker image..."
 docker compose build robot_dev
-echo "✓ Build complete"
+echo -e " \e[32m✔\e[0m Build completed!"

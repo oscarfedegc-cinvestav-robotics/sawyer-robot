@@ -33,11 +33,8 @@ else
     ROBOT_MODE=real
 fi
 
-echo ""
 echo "Starting container (ROBOT_MODE=$ROBOT_MODE)..."
 docker rm -f robo2025_dev 2>/dev/null || true
 ROBOT_MODE=$ROBOT_MODE docker compose up -d robot_dev
 
-echo ""
-echo "✓ Container started!"
-echo "  Enter: ./exec.sh"
+docker exec -it sawyer_opt_lab bash
