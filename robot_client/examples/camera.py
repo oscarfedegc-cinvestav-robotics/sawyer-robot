@@ -12,7 +12,6 @@ import sys
 import time
 
 import cv2
-
 from sawyer_robot import SawyerRobot
 from sawyer_robot.components.camera import BoundCamera
 

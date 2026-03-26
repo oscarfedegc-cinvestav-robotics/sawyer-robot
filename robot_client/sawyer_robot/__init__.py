@@ -3,9 +3,10 @@ sawyer_robot
 Sawyer robot control library.
 """
 
-from .sawyer_robot import SawyerRobot
-from .sawyer import Joint, Camera, Limb, GripperState
 from .components.gripper import GripperStatus
+from .geometry import JointAngles, Pose
+from .sawyer import Camera, GripperState, Joint, Limb
+from .sawyer_robot import SawyerRobot
 
 __version__ = "1.0.0"
 
@@ -16,4 +17,6 @@ __all__ = [
     "Limb",
     "GripperState",
     "GripperStatus",
+    "JointAngles",
+    "Pose",
 ]
