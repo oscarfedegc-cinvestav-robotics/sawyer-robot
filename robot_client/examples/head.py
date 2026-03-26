@@ -15,7 +15,6 @@ import math
 
 import cv2
 import numpy as np
-
 from sawyer_robot import SawyerRobot
 
 PAN_STEP = 0.2
@@ -31,8 +30,16 @@ def make_test_image(text: str, size: tuple = (1024, 600)) -> np.ndarray:
     font = cv2.FONT_HERSHEY_SIMPLEX
     scale, thickness = 2.0, 3
     (tw, th), _ = cv2.getTextSize(text, font, scale, thickness)
-    cv2.putText(img, text, ((w - tw) // 2, (h + th) // 2),
-                font, scale, (255, 255, 255), thickness, cv2.LINE_AA)
+    cv2.putText(
+        img,
+        text,
+        ((w - tw) // 2, (h + th) // 2),
+        font,
+        scale,
+        (255, 255, 255),
+        thickness,
+        cv2.LINE_AA,
+    )
     return img
 
 

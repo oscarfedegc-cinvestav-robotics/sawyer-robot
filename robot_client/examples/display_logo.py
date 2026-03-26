@@ -6,7 +6,7 @@ from sawyer_robot import SawyerRobot
 
 def main():
     # 🔹 Hard-coded image path
-    image_path = "/home/fausto/Projects/sawyer/sawyer-robot/robot_client/examples/logo2.jpg"
+    image_path = "/home/nexus/Documents/GitHub/sawyer-robot/robot_client/examples/logo2.jpg"
 
     # Load image
     image = cv2.imread(image_path)

@@ -15,15 +15,15 @@ Usage::
     frame = robot.head_camera.get_image()
 """
 
-from .protocols.zmq import ZMQClient
-from .sawyer import Camera
 from .components.arm import Arm
-from .components.gripper import Gripper
 from .components.camera import BoundCamera
+from .components.cuff import Cuff
+from .components.gripper import Gripper
 from .components.head import Head
 from .components.lights import Lights
 from .components.navigator import Navigator
-from .components.cuff import Cuff
+from .protocols.zmq import ZMQClient
+from .sawyer import Camera
 
 
 class SawyerRobot:
@@ -34,16 +34,16 @@ class SawyerRobot:
     ZMQ connection to the robot container.
     """
 
-    def __init__(self, host: str = 'localhost', port: int = 5555) -> None:
+    def __init__(self, host: str = "localhost", port: int = 5555) -> None:
         self._client = ZMQClient(host, port)
-        self._arm:         Arm          | None = None
-        self._gripper:     Gripper      | None = None
-        self._head_camera: BoundCamera  | None = None
-        self._hand_camera: BoundCamera  | None = None
-        self._head:        Head         | None = None
-        self._lights:      Lights       | None = None
-        self._navigator:   Navigator    | None = None
-        self._cuff:        Cuff         | None = None
+        self._arm: Arm | None = None
+        self._gripper: Gripper | None = None
+        self._head_camera: BoundCamera | None = None
+        self._hand_camera: BoundCamera | None = None
+        self._head: Head | None = None
+        self._lights: Lights | None = None
+        self._navigator: Navigator | None = None
+        self._cuff: Cuff | None = None
 
     # ── sub-systems ───────────────────────────────────────────────────────────
 
@@ -72,7 +72,7 @@ class SawyerRobot:
     def hand_camera(self) -> BoundCamera:
         """Wrist / end-effector camera."""
         if self._hand_camera is None:
-            self._hand_camera = BoundCamera(self._client, Camera.HAND)
+            self._hand_camera = BoundCamera(self._client, Camera.HAND)  # type: ignore
         return self._hand_camera
 
     @property
@@ -88,8 +88,7 @@ class SawyerRobot:
         if self._lights is None:
             self._lights = Lights(self._client)
         return self._lights
-    
-    
+
     @property
     def navigator(self) -> Navigator:
         """Navigator buttons and wheel."""
@@ -103,7 +102,6 @@ class SawyerRobot:
         if self._cuff is None:
             self._cuff = Cuff(self._client)
         return self._cuff
-
 
     # ── robot state ───────────────────────────────────────────────────────────
 
@@ -139,7 +137,7 @@ class SawyerRobot:
 
     def close(self) -> None:
         """Close the ZMQ connection."""
-        if hasattr(self._client, 'close'):
+        if hasattr(self._client, "close"):
             self._client.close()
 
     def __enter__(self) -> "SawyerRobot":

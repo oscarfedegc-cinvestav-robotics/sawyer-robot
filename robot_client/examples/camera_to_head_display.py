@@ -10,7 +10,6 @@ import sys
 import time
 
 import cv2
-
 from sawyer_robot import SawyerRobot
 
 _running = True
@@ -23,8 +22,8 @@ def _stop(sig, frame):
 
 def pick_camera(robot):
     print("Which camera to stream to the head display?")
-    print("  [1] head  — head-mounted (1280×800)")
-    print("  [2] hand  — wrist / Cognex (752×480)")
+    print("  [1] head  — head-mounted (1280x800)")
+    print("  [2] hand  — wrist / Cognex (752x480)")
     while True:
         choice = input("\n> ").strip().lower()
         if choice in ("1", "head"):
@@ -80,7 +79,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
 
 
 if __name__ == "__main__":
