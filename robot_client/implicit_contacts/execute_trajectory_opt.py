@@ -118,10 +118,10 @@ def resample_trajectory(
     Qd_raw: np.ndarray,
     dt: float = 0.01,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Resample a raw trajectory to a fixed timestep `dt`.
+    """Resample a raw trajectory to a fixed timestep 'dt'.
 
-    Returns resampled time `t_new`, positions `Q`, velocities `Qd`, and
-    zero-initialized accelerations `Qdd`.
+    Returns resampled time 't_new', positions 'Q', velocities 'Qd', and
+    zero-initialized accelerations 'Qdd'.
     """
 
     t0 = float(t_raw[0])
@@ -141,9 +141,9 @@ def resample_trajectory(
 
 
 def load_trajectory_from_npz(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Load `t`, `Q`, `Qd` arrays from an `.npz` file and validate shapes.
+    """Load 't', 'Q', 'Qd' arrays from an '.npz' file and validate shapes.
 
-    Raises `ValueError` for shape mismatches or non-monotonic time vector.
+    Raises 'ValueError' for shape mismatches or non-monotonic time vector.
     """
 
     data = np.load(path)
@@ -258,8 +258,8 @@ def plot_trajectory_comparison(
     Q_err = Q_ref - Q_meas_interp
     Qd_err = Qd_ref - Qd_meas_interp
 
-    q_rmse = np.sqrt(np.mean(Q_err**2, axis=0))
-    dq_rmse = np.sqrt(np.mean(Qd_err**2, axis=0))
+    q_rmse = np.sqrt(np.mean(Q_err**2, axis=0)) * 180.0 / np.pi
+    dq_rmse = np.sqrt(np.mean(Qd_err**2, axis=0)) * 180.0 / np.pi
 
     fig, axes = plt.subplots(
         nrows=len(joints) + 1,
@@ -275,26 +275,36 @@ def plot_trajectory_comparison(
         ax_q = axes[i, 0]
         ax_dq = axes[i, 1]
 
-        ax_q.plot(t_ref, Q_ref[:, j], label="reference", color="C0")
-        ax_q.plot(t_ref, Q_meas_interp[:, j], label="measured", color="C1", linestyle="--")
-        ax_q.set_ylabel(f"j{j} q (rad)")
+        if j == 0:
+            ax_q.plot(t_ref, Q_ref[:, j], label="reference", color="C0")
+            ax_q.plot(t_ref, Q_meas_interp[:, j], label="measured", color="C1", linestyle="--")
+        else:
+            ax_q.plot(t_ref, Q_ref[:, j], color="C0")
+            ax_q.plot(t_ref, Q_meas_interp[:, j], color="C1", linestyle="--")
+
+        ax_q.set_ylabel(f"$j_{j} (q)$ [rad]")
         ax_q.legend(loc="upper right")
         ax_q.grid(True)
-        ax_q.set_title(f"Joint {j} position, RMSE={q_rmse[j]:.4f} rad")
+        ax_q.set_title(f"Joint {j} position, RMSE={q_rmse[j]:.4f} deg")
 
-        ax_dq.plot(t_ref, Qd_ref[:, j], label="reference", color="C0")
-        ax_dq.plot(t_ref, Qd_meas_interp[:, j], label="measured", color="C1", linestyle="--")
-        ax_dq.set_ylabel(f"j{j} dq (rad/s)")
+        if j == 0:
+            ax_dq.plot(t_ref, Qd_ref[:, j], label="reference", color="C0")
+            ax_dq.plot(t_ref, Qd_meas_interp[:, j], label="measured", color="C1", linestyle="--")
+        else:
+            ax_dq.plot(t_ref, Qd_ref[:, j], color="C0")
+        ax_dq.plot(t_ref, Qd_meas_interp[:, j], color="C1", linestyle="--")
+
+        ax_dq.set_ylabel(rf"$j_{j} (\dot{{q}})$ [rad/s]")
         ax_dq.legend(loc="upper right")
         ax_dq.grid(True)
-        ax_dq.set_title(f"Joint {j} velocity, RMSE={dq_rmse[j]:.4f} rad/s")
+        ax_dq.set_title(f"Joint {j} velocity, RMSE={dq_rmse[j]:.4f} deg/s")
 
     q_err_norm = np.linalg.norm(Q_err, axis=1)
     dq_err_norm = np.linalg.norm(Qd_err, axis=1)
 
     ax_q_err = axes[-1, 0]
     ax_q_err.plot(t_ref, q_err_norm, color="k")
-    ax_q_err.set_ylabel("||q error||")
+    ax_q_err.set_ylabel(r"$\|\Delta{\mathbf{q}}\|$ [deg]")
     ax_q_err.set_xlabel("time (s)")
     ax_q_err.grid(True)
     ax_q_err.set_title(
@@ -304,7 +314,7 @@ def plot_trajectory_comparison(
 
     ax_dq_err = axes[-1, 1]
     ax_dq_err.plot(t_ref, dq_err_norm, color="k")
-    ax_dq_err.set_ylabel("||dq error||")
+    ax_dq_err.set_ylabel(r"$\|\Delta{\dot{\mathbf{q}}}\|$ [deg/s]")
     ax_dq_err.set_xlabel("time (s)")
     ax_dq_err.grid(True)
     ax_dq_err.set_title(
@@ -385,7 +395,20 @@ def _prepare_measured_signals(
     return t_meas, Q_meas, Qd_meas  # type: ignore
 
 
-def main(model: str, task: str) -> None:
+def keep_joints_mask(Q, Qd, keep_list_1based):
+    keep_idx = keep_list_1based
+    mask = np.zeros(7, dtype=bool)
+    mask[keep_idx] = True
+
+    Q_new = Q.copy()
+    Qd_new = Qd.copy()
+    Q_new[:, ~mask] = 0.0
+    Qd_new[:, ~mask] = 0.0
+
+    return Q_new, Qd_new
+
+
+def run(model: str, task: str) -> None:
     """Load, resample, send trajectory to the robot, record and compare."""
 
     contact_opt_root = Path(os.environ["CONTACT_OPT_ROOT"]).expanduser().resolve()
@@ -417,6 +440,8 @@ def main(model: str, task: str) -> None:
     t, Q, Qd, Qdd = resample_trajectory(t_raw, Q_raw, Qd_raw, dt=0.01)
     t_ref = t - t[0]
 
+    # Q, Qd = keep_joints_mask(Q, Qd, [5])
+
     _log_banner("Trajectory Execution Client")
     _log_kv("Trajectory file", str(traj_path))
     _log_kv("Final time [s]", _fmt_scalar(t_raw[-1]))
@@ -429,12 +454,11 @@ def main(model: str, task: str) -> None:
 
         try:
             _log_info("Moving to initial configuration...")
-
             _log_vector("Target q0", Q[0])
 
             robot.arm.move(
                 joints=type(robot.arm.get_joints()).from_list(Q[0].tolist()),
-                timeout=3.0,
+                timeout=30.0,
             )
 
             current_after_move = robot.arm.get_joints().to_list()
@@ -493,7 +517,7 @@ def main(model: str, task: str) -> None:
             _log_kv("Trajectory execution", str(ok))
 
             stop_event.set()
-            recorder_thread.join(timeout=2.0)
+            recorder_thread.join(timeout=5.0)
 
             if rec_times and rec_Q:
                 t_meas = np.asarray(rec_times, dtype=float)
@@ -642,7 +666,4 @@ def main(model: str, task: str) -> None:
 
 
 if __name__ == "__main__":
-    main(
-        model="sawyer_arm_7dof",
-        task="SYS_ORT_WTP_CSMT",
-    )
+    run(model="sawyer_circle_planar2dof", task="SYS_ORT_TASK_CEFS")

@@ -4,9 +4,9 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    image: sawyer_dev:latest
+    image: sawyer_dev
     pull_policy: never # Don't try to pull, always use local build
-    container_name: sawyer_opt_lab
+    container_name: sawyer_opt
     network_mode: host
     privileged: true
     deploy:

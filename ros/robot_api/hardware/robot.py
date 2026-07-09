@@ -7,8 +7,7 @@ This class wraps the SawyerInterface for use by communication servers.
 """
 
 import rospy
-import sys
-import os
+
 from typing import List, Dict, Optional
 
 from .sawyer import SawyerInterface
@@ -121,7 +120,7 @@ class Robot:
         Returns:
             True if trajectory completed, False on error.
         """
-        from .sawyer import RobotCommand, ControlMode
+        from .sawyer import ControlMode, RobotCommand
 
         if not waypoints:
             rospy.logwarn("Robot.execute_trajectory: Empty waypoint list")
@@ -130,9 +129,9 @@ class Robot:
         try:
             stream = [
                 RobotCommand(
-                    position=wp['position'],
-                    velocity=wp.get('velocity', []),
-                    acceleration=wp.get('acceleration', []),
+                    position=wp["position"],
+                    velocity=wp["velocity"] if "velocity" in wp else [],
+                    acceleration=wp["acceleration"] if "acceleration" in wp else [],
                 )
                 for wp in waypoints
             ]
@@ -149,12 +148,12 @@ class Robot:
             Dict containing all robot state information
         """
         return {
-            'joint_angles': self.get_joint_angles(),
-            'joint_velocities': self.get_joint_velocities(),
-            'joint_efforts': self.get_joint_efforts(),
-            'endpoint_pose': self.get_endpoint_pose(),
-            'endpoint_velocity': self.get_endpoint_velocity(),
-            'endpoint_effort': self.get_endpoint_effort(),
+            "joint_angles": self.get_joint_angles(),
+            "joint_velocities": self.get_joint_velocities(),
+            "joint_efforts": self.get_joint_efforts(),
+            "endpoint_pose": self.get_endpoint_pose(),
+            "endpoint_velocity": self.get_endpoint_velocity(),
+            "endpoint_effort": self.get_endpoint_effort(),
         }
 
     def set_interaction_control(self, options: Dict) -> None:
@@ -170,11 +169,9 @@ if __name__ == "__main__":
 
     robot = Robot()
 
-    # Get current state
     print("Current joint angles:", robot.get_joint_angles())
     print("Endpoint pose:", robot.get_endpoint_pose())
 
-    # Move to a target position
     target = [0.0, 0.3, 0.5, 0.0, 0.0, -0.2, 0.0]
     print(f"\nMoving to: {target}")
     success = robot.move_to_joints(target)
