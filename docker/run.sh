@@ -18,11 +18,11 @@ done
 
 if $SIM_MODE; then
     echo "Configuring for SIMULATION mode..."
-    ./update_configs.sh --sim
+    #./update_configs.sh --sim
     ROBOT_MODE=sim
 else
     echo "Searching for Sawyer robot on the network …"
-    ./update_configs.sh
+    #./update_configs.sh
     eval "$(./find_robot.sh)"   # re-export ROBOT_IP for firewall rule below
 
     # Allow inbound connections from the robot
@@ -37,4 +37,4 @@ echo "Starting container (ROBOT_MODE=$ROBOT_MODE)..."
 docker rm -f robo2025_dev 2>/dev/null || true
 ROBOT_MODE=$ROBOT_MODE docker compose up -d robot_dev
 
-docker exec -it sawyer_opt_lab bash
+docker exec -it sawyer_opt bash
